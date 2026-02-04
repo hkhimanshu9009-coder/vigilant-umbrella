@@ -1,0 +1,6 @@
+GROQ_API_KEY: Present
+GROQ_MODEL: llama-3.3-70b-versatile
+GEMINI_API_KEY: Present
+SERVER_STATUS: Running (Port 5000)
+CORS: Enabled (*)
+DATE: 2026-02-03 (Dimple's Birthday! 🎂)

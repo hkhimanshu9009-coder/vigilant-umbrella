@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Connection Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .test-section h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .details {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #666;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .flex {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧠 Server Connection Test</h1>
+
+        <div class="test-section">
+            <h2>Test 1: Server Health Check</h2>
+            <div id="health-status" class="status pending">
+                <span class="icon">⏳</span> Waiting to test...
+            </div>
+            <button onclick="testServerHealth()">Run Health Check</button>
+            <div id="health-details" class="details" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: Chat Endpoint</h2>
+            <div id="chat-status" class="status pending">
+                <span class="icon">⏳</span> Waiting to test...
+            </div>
+            <button onclick="testChatEndpoint()">Test Chat</button>
+            <div id="chat-details" class="details" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: Image Generation Endpoint</h2>
+            <div id="image-status" class="status pending">
+                <span class="icon">⏳</span> Waiting to test...
+            </div>
+            <button onclick="testImageEndpoint()">Test Image Generation</button>
+            <div id="image-details" class="details" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 4: API Base URL Detection</h2>
+            <div id="api-status" class="status success">
+                <span class="icon">ℹ️</span> <span id="api-base-info"></span>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="runAllTests()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                🚀 Run All Tests
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration (same as in script.js)
+        function getApiBase() {
+            if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '5000') {
+                return 'http://localhost:5000';
+            }
+            return '';
+        }
+
+        // Display API base info
+        const apiBase = getApiBase();
+        document.getElementById('api-base-info').textContent =
+            `API Base URL: ${apiBase || '(relative URLs)'} | Current URL: ${window.location.href}`;
+
+        async function testServerHealth() {
+            const statusEl = document.getElementById('health-status');
+            const detailsEl = document.getElementById('health-details');
+
+            statusEl.className = 'status pending';
+            statusEl.innerHTML = '<span class="icon">⏳</span> Testing server health...';
+            detailsEl.style.display = 'none';
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${apiBase}/get_emojis?count=1`, {
+                    method: 'GET',
+                    signal: AbortSignal.timeout(5000)
+                });
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.className = 'status success';
+                    statusEl.innerHTML = `<span class="icon">✅</span> Server is healthy! (${responseTime}ms)`;
+                    detailsEl.textContent = `Status: ${response.status}\nResponse: ${JSON.stringify(data, null, 2)}`;
+                    detailsEl.style.display = 'block';
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.innerHTML = `<span class="icon">❌</span> Server error: ${response.status}`;
+                    detailsEl.textContent = `Status: ${response.status}\nStatus Text: ${response.statusText}`;
+                    detailsEl.style.display = 'block';
+                }
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.innerHTML = `<span class="icon">❌</span> Connection failed!`;
+                detailsEl.textContent = `Error: ${error.message}\n\nPossible causes:\n1. Flask server is not running\n2. Server is on wrong port\n3. CORS issue\n4. Network problem`;
+                detailsEl.style.display = 'block';
+            }
+        }
+
+        async function testChatEndpoint() {
+            const statusEl = document.getElementById('chat-status');
+            const detailsEl = document.getElementById('chat-details');
+
+            statusEl.className = 'status pending';
+            statusEl.innerHTML = '<span class="icon">⏳</span> Testing chat endpoint...';
+            detailsEl.style.display = 'none';
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${apiBase}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: 'Hello, this is a test!', model: 'groq' })
+                });
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.className = 'status success';
+                    statusEl.innerHTML = `<span class="icon">✅</span> Chat endpoint working! (${responseTime}ms)`;
+                    detailsEl.textContent = `Status: ${response.status}\nResponse: ${data.response.substring(0, 200)}...`;
+                    detailsEl.style.display = 'block';
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.innerHTML = `<span class="icon">❌</span> Server error: ${response.status}`;
+                    detailsEl.textContent = `Status: ${response.status}\nStatus Text: ${response.statusText}`;
+                    detailsEl.style.display = 'block';
+                }
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.innerHTML = `<span class="icon">❌</span> Connection failed!`;
+                detailsEl.textContent = `Error: ${error.message}`;
+                detailsEl.style.display = 'block';
+            }
+        }
+
+        async function testImageEndpoint() {
+            const statusEl = document.getElementById('image-status');
+            const detailsEl = document.getElementById('image-details');
+
+            statusEl.className = 'status pending';
+            statusEl.innerHTML = '<span class="icon">⏳</span> Testing image generation endpoint...';
+            detailsEl.style.display = 'none';
+
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${apiBase}/generate_image`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: 'test image' })
+                });
+                const endTime = Date.now();
+                const responseTime = endTime - startTime;
+
+                if (response.ok) {
+                    const data = await response.json();
+                    statusEl.className = 'status success';
+                    statusEl.innerHTML = `<span class="icon">✅</span> Image endpoint working! (${responseTime}ms)`;
+                    detailsEl.textContent = `Status: ${response.status}\nImage URL: ${data.image_url}\nResponse: ${data.response}`;
+                    detailsEl.style.display = 'block';
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.innerHTML = `<span class="icon">❌</span> Server error: ${response.status}`;
+                    detailsEl.textContent = `Status: ${response.status}\nStatus Text: ${response.statusText}`;
+                    detailsEl.style.display = 'block';
+                }
+            } catch (error) {
+                statusEl.className = 'status error';
+                statusEl.innerHTML = `<span class="icon">❌</span> Connection failed!`;
+                detailsEl.textContent = `Error: ${error.message}`;
+                detailsEl.style.display = 'block';
+            }
+        }
+
+        async function runAllTests() {
+            await testServerHealth();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testChatEndpoint();
+            await new Promise(resolve => setTimeout(resolve, 500));
+            await testImageEndpoint();
+        }
+
+        // Auto-run health check on page load
+        window.addEventListener('load', () => {
+            setTimeout(testServerHealth, 500);
+        });
+    </script>
+</body>
+
+</html>

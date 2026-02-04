@@ -1,0 +1,255 @@
+/* Media Download Button */
+.media-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.download-media-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+.download-media-btn:hover {
+    background: rgba(0, 0, 0, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.download-media-btn i {
+    font-size: 0.9rem;
+}
+
+/* Code Block Copy Button */
+pre {
+    position: relative;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 16px;
+    padding-top: 48px;
+    margin: 12px 0;
+    overflow-x: auto;
+}
+
+pre code {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+.code-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--text-primary);
+}
+
+.code-copy-btn i {
+    font-size: 0.85rem;
+}
+
+/* Enhanced Mobile Responsiveness */
+@media (max-width: 768px) {
+    body {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+
+    .sidebar {
+        width: 85vw;
+        max-width: 320px;
+    }
+
+    .main-content {
+        width: 100%;
+    }
+
+    .top-bar {
+        padding: 12px 16px;
+        padding-top: max(12px, env(safe-area-inset-top));
+    }
+
+    .input-wrapper {
+        padding: 12px 16px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .input-capsule {
+        padding: 8px 12px;
+    }
+
+    .chat-container {
+        padding: 16px 12px;
+        padding-top: max(16px, calc(env(safe-area-inset-top) + 60px));
+        padding-bottom: max(16px, calc(env(safe-area-inset-bottom) + 80px));
+    }
+
+    .message {
+        padding: 14px;
+        max-width: 100%;
+    }
+
+    .download-media-btn {
+        padding: 6px 10px;
+        font-size: 0.75rem;
+        top: 8px;
+        right: 8px;
+    }
+
+    .code-copy-btn {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+        top: 6px;
+        right: 6px;
+    }
+
+    .media-loader {
+        width: 100%;
+        max-width: 280px;
+        padding: 20px;
+    }
+
+    pre {
+        font-size: 0.85rem;
+        padding: 12px;
+        padding-top: 40px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .welcome-section {
+        padding: 20px;
+    }
+
+    .welcome-logo-img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .model-toggle {
+        width: 90vw;
+        max-width: 300px;
+    }
+
+    .input-capsule textarea {
+        max-height: 120px;
+    }
+
+    .chat-history {
+        overflow-x: hidden;
+    }
+
+    .message-content img,
+    .message-content video {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-text {
+        font-size: 1.4rem;
+    }
+
+    .model-selector {
+        font-size: 0.85rem;
+        padding: 8px 12px;
+    }
+
+    .message-content {
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    .input-capsule textarea {
+        font-size: 0.95rem;
+    }
+
+    .sidebar-history-item {
+        font-size: 0.8rem;
+        padding: 8px 10px;
+    }
+
+    .new-chat-btn {
+        font-size: 0.85rem;
+        padding: 10px 14px;
+    }
+
+    h1,
+    h2,
+    h3 {
+        word-wrap: break-word;
+    }
+
+    table {
+        font-size: 0.85rem;
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* Landscape mode on phones */
+@media (max-width: 768px) and (orientation: landscape) {
+    .chat-container {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .welcome-section {
+        padding: 12px;
+    }
+
+    .welcome-logo-img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .welcome-text {
+        font-size: 1.2rem;
+    }
+}
+
+/* Fix for iOS Safari bottom bar */
+@supports (-webkit-touch-callout: none) {
+    body {
+        height: -webkit-fill-available;
+    }
+
+    .app-container {
+        height: -webkit-fill-available;
+    }
+}

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Generation Test - DimpleAi</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0c;
+            color: #fff;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 40px;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 8px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(0, 255, 0, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        #error {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(255, 0, 0, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            display: none;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+
+        .loader {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🎨 DimpleAi Image Generation Test</h1>
+
+    <div class="test-section">
+        <h2>✨ Quick Test Prompts</h2>
+        <p>Click any button to test image generation:</p>
+        <button onclick="testImage('a beautiful sunset over mountains')">🌄 Sunset</button>
+        <button onclick="testImage('a sleek black sports car')">🚗 Black Car</button>
+        <button onclick="testImage('a cute cat playing with yarn')">🐱 Cat</button>
+        <button onclick="testImage('futuristic city at night with neon lights')">🌃 Cyberpunk City</button>
+    </div>
+
+    <div class="test-section">
+        <h2>🔧 Custom Prompt</h2>
+        <input type="text" id="customPrompt" placeholder="Enter your image prompt..."
+            style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; font-size: 16px;">
+        <button onclick="testCustom()" style="margin-top: 12px;">Generate Custom Image</button>
+    </div>
+
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p>Generating your masterpiece... 🎨</p>
+    </div>
+
+    <div id="error"></div>
+    <div id="result"></div>
+
+    <script>
+        async function testImage(prompt) {
+            const loader = document.getElementById('loader');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+
+            loader.style.display = 'block';
+            result.innerHTML = '';
+            error.style.display = 'none';
+
+            try {
+                const response = await fetch('http://localhost:5000/generate_image', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const data = await response.json();
+                loader.style.display = 'none';
+
+                if (data.image_url) {
+                    result.innerHTML = `
+                        <h3>✅ Success!</h3>
+                        <p><strong>Prompt:</strong> ${prompt}</p>
+                        <p><strong>Response:</strong> ${data.response}</p>
+                        <img src="${data.image_url}" alt="${prompt}">
+                    `;
+                } else {
+                    error.style.display = 'block';
+                    error.innerHTML = `<h3>❌ Error</h3><p>${JSON.stringify(data)}</p>`;
+                }
+            } catch (err) {
+                loader.style.display = 'none';
+                error.style.display = 'block';
+                error.innerHTML = `<h3>❌ Error</h3><p>${err.message}</p>`;
+            }
+        }
+
+        function testCustom() {
+            const prompt = document.getElementById('customPrompt').value;
+            if (prompt.trim()) {
+                testImage(prompt);
+            } else {
+                alert('Please enter a prompt!');
+            }
+        }
+    </script>
+</body>
+
+</html>
